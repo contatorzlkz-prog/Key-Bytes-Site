@@ -2,63 +2,75 @@
   "use strict";
 
 
-  // Carrossel infinito: mantém o item ativo no centro e vizinhos visíveis nas laterais.
+  // Carrossel contínuo com clones nas extremidades para manter um vizinho de cada lado.
   const carousel = document.querySelector("[data-tech-carousel]");
-  const cards = carousel ? Array.from(carousel.querySelectorAll(".tech-card")) : [];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let cards = carousel ? Array.from(carousel.querySelectorAll(".tech-card")) : [];
+  let activeIndex = 1;
   let carouselTimer = 0;
-  let carouselPaused = false;
   let resumeTimer = 0;
-  let activeIndex = 0;
+  let carouselPaused = false;
 
-  const renderCarousel = () => {
-    cards.forEach((card,index) => {
-      const distance = Math.min(
-        (index - activeIndex + cards.length) % cards.length,
-        (activeIndex - index + cards.length) % cards.length
-      );
-      card.classList.toggle("is-active", distance === 0);
-      card.setAttribute("aria-hidden", distance > 1 ? "true" : "false");
-    });
-    if (carousel && cards[activeIndex]) {
+  if (carousel && cards.length > 1) {
+    const firstClone = cards[0].cloneNode(true);
+    const lastClone = cards[cards.length - 1].cloneNode(true);
+    firstClone.setAttribute("aria-hidden","true");
+    lastClone.setAttribute("aria-hidden","true");
+    firstClone.querySelector("img")?.setAttribute("alt","");
+    lastClone.querySelector("img")?.setAttribute("alt","");
+    carousel.insertBefore(lastClone,cards[0]);
+    carousel.appendChild(firstClone);
+    cards = Array.from(carousel.querySelectorAll(".tech-card"));
+
+    const renderCarousel = (behavior = "smooth") => {
+      cards.forEach((card,index) => {
+        const distance = Math.abs(index - activeIndex);
+        card.classList.toggle("is-active",distance === 0);
+        card.setAttribute("aria-hidden",distance > 1 || index === 0 || index === cards.length - 1 ? "true" : "false");
+      });
       const card = cards[activeIndex];
+      if (!card) return;
       const target = card.offsetLeft - (carousel.clientWidth - card.offsetWidth) / 2;
-      carousel.scrollTo({left:target,behavior:reducedMotion.matches ? "auto" : "smooth"});
-    }
-  };
+      carousel.scrollTo({left:target,behavior:reducedMotion.matches ? "auto" : behavior});
+    };
 
-  const advanceCarousel = () => {
-    if (!cards.length) return;
-    activeIndex = (activeIndex + 1) % cards.length;
-    renderCarousel();
-  };
-  const stopCarousel = () => {
-    window.clearInterval(carouselTimer);
-    carouselTimer = 0;
-  };
-  const startCarousel = () => {
-    stopCarousel();
-    if (cards.length < 2 || reducedMotion.matches || carouselPaused) return;
-    carouselTimer = window.setInterval(advanceCarousel, 4300);
-  };
-  const pauseCarousel = () => {
-    carouselPaused = true;
-    stopCarousel();
-    window.clearTimeout(resumeTimer);
-    resumeTimer = window.setTimeout(() => {
-      carouselPaused = false;
-      startCarousel();
-    }, 9000);
-  };
-  if (carousel && cards.length) {
-    renderCarousel();
-    carousel.addEventListener("pointerenter", stopCarousel);
-    carousel.addEventListener("pointerleave", () => { carouselPaused = false; startCarousel(); });
-    carousel.addEventListener("focusin", stopCarousel);
-    carousel.addEventListener("focusout", () => { carouselPaused = false; startCarousel(); });
-    carousel.addEventListener("touchstart", stopCarousel, {passive:true});
-    carousel.addEventListener("touchend", pauseCarousel, {passive:true});
-    reducedMotion.addEventListener?.("change", startCarousel);
+    const advanceCarousel = () => {
+      activeIndex += 1;
+      renderCarousel();
+      if (activeIndex === cards.length - 1) {
+        window.setTimeout(() => {
+          activeIndex = 1;
+          renderCarousel("auto");
+        }, reducedMotion.matches ? 0 : 480);
+      }
+    };
+    const stopCarousel = () => {
+      window.clearInterval(carouselTimer);
+      carouselTimer = 0;
+    };
+    const startCarousel = () => {
+      stopCarousel();
+      if (reducedMotion.matches || carouselPaused) return;
+      carouselTimer = window.setInterval(advanceCarousel,4300);
+    };
+    const pauseCarousel = () => {
+      carouselPaused = true;
+      stopCarousel();
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        carouselPaused = false;
+        startCarousel();
+      },9000);
+    };
+
+    renderCarousel("auto");
+    carousel.addEventListener("pointerenter",stopCarousel);
+    carousel.addEventListener("pointerleave",() => { carouselPaused = false; startCarousel(); });
+    carousel.addEventListener("focusin",stopCarousel);
+    carousel.addEventListener("focusout",() => { carouselPaused = false; startCarousel(); });
+    carousel.addEventListener("touchstart",stopCarousel,{passive:true});
+    carousel.addEventListener("touchend",pauseCarousel,{passive:true});
+    reducedMotion.addEventListener?.("change",startCarousel);
     startCarousel();
   }
 
