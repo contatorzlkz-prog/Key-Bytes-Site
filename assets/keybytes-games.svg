@@ -39,4 +39,5 @@
 <path d="m270 1050 90 52v118l-90-52v-118Z" fill="#405D70"/><path d="m450 1050-90 52v118l90-52v-118Z" fill="#2A465B"/>
 <path d="M80 1120h560" stroke="#4D9BE6" stroke-opacity=".22"/><path d="M80 1120h170" stroke="#4D9BE6" stroke-width="3"/>
 <g transform="translate(80 1160)"><rect width="24" height="24" fill="#0D1C2E" stroke="#4D9BE6"/><path d="M5 18V6h4l6 6-6 6H5Zm10-12h4v12h-4z" fill="#E8F0F8"/><path d="M21 6v12" stroke="#4D9BE6" stroke-width="2"/></g>
+<text x="118" y="1178" fill="#E8F0F8" fill-opacity=".78" font-family="Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="1.1">Key Bytes</text>
 </svg>
