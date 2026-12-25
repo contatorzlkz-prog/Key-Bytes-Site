@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" fill="none">
+<defs>
+ <linearGradient id="bg" x1="60" y1="0" x2="660" y2="1280" gradientUnits="userSpaceOnUse"><stop stop-color="#1C3A50"/><stop offset=".5" stop-color="#102538"/><stop offset="1" stop-color="#07111C"/></linearGradient>
+ <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9BB3C6"/><stop offset="1" stop-color="#385A75"/></linearGradient>
+ <linearGradient id="grass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#719A91"/><stop offset="1" stop-color="#294D4C"/></linearGradient>
+ <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" stroke="#9AB6D0" stroke-opacity=".08"/></pattern>
+</defs>
+<rect width="720" height="1280" fill="url(#bg)"/><rect width="720" height="1280" fill="url(#grid)"/>
+<circle cx="540" cy="250" r="170" fill="#4D9BE6" fill-opacity=".07"/><circle cx="540" cy="250" r="220" stroke="#4D9BE6" stroke-opacity=".15"/>
+<!-- distant block landscape -->
+<path d="M0 700 120 590l90 70 105-150 120 110 115-135 170 135v660H0V700Z" fill="#10283B"/>
+<path d="m0 820 130-100 110 80 110-120 120 90 120-110 130 95v525H0V820Z" fill="#17364B"/>
+<!-- voxel ground -->
+<path d="m0 950 180-105 180 100 180-100 180 105v330H0V950Z" fill="#203D4B"/>
+<path d="m0 950 180-105 180 100-180 105L0 950Z" fill="url(#grass)"/>
+<path d="m360 945 180-100 180 105-180 105-180-110Z" fill="#345B58"/>
+<path d="m0 950 180 100v230H0V950Zm360-5 180 105v230H360V945Z" fill="#172E3B"/>
+<!-- main voxel structure -->
+<g transform="translate(200 330)">
+ <path d="m0 160 160-92 160 92-160 92L0 160Z" fill="#7390A8"/>
+ <path d="m0 160 160 92v260L0 420V160Z" fill="#34536B"/>
+ <path d="m320 160-160 92v260l160-92V160Z" fill="#203D55"/>
+ <path d="m42 170 118-68 118 68-118 68-118-68Z" fill="#A9BBC8"/>
+ <path d="m42 170 118 68v205L42 375V170Z" fill="#55758D"/>
+ <path d="m278 170-118 68v205l118-68V170Z" fill="#385B75"/>
+ <path d="m118 268 42-24 42 24v145l-42 24-42-24V268Z" fill="#0B1B2B"/>
+ <path d="m118 268 42-24 42 24-42 24-42-24Z" fill="#8DB8D7" fill-opacity=".7"/>
+ <path d="M160 292v145" stroke="#4D9BE6" stroke-opacity=".6" stroke-width="4"/>
+</g>
+<!-- stylized voxel trees -->
+<g>
+ <path d="m90 740 45-26 45 26-45 26-45-26Z" fill="#5D877C"/><path d="m90 740 45 26v100l-45-26V740Z" fill="#355D58"/><path d="m180 740-45 26v100l45-26V740Z" fill="#294B4A"/>
+ <path d="m78 685 57-33 57 33-57 33-57-33Z" fill="#789C8B"/><path d="m78 685 57 33v55l-57-33v-55Z" fill="#496F66"/><path d="m192 685-57 33v55l57-33v-55Z" fill="#355A56"/>
+ <path d="m500 755 38-22 38 22-38 22-38-22Z" fill="#688E80"/><path d="m500 755 38 22v86l-38-22v-86Z" fill="#355D58"/><path d="m576 755-38 22v86l38-22v-86Z" fill="#294B4A"/>
+ <path d="m486 710 52-30 52 30-52 30-52-30Z" fill="#789C8B"/><path d="m486 710 52 30v45l-52-30v-45Z" fill="#496F66"/><path d="m590 710-52 30v45l52-30v-45Z" fill="#355A56"/>
+</g>
+<!-- foreground path -->
+<path d="m270 1050 90-52 90 52-90 52-90-52Z" fill="#8CA3B1" fill-opacity=".45"/>
+<path d="m270 1050 90 52v118l-90-52v-118Z" fill="#405D70"/><path d="m450 1050-90 52v118l90-52v-118Z" fill="#2A465B"/>
+<path d="M80 1120h560" stroke="#4D9BE6" stroke-opacity=".22"/><path d="M80 1120h170" stroke="#4D9BE6" stroke-width="3"/>
+<g transform="translate(80 1160)"><rect width="24" height="24" fill="#0D1C2E" stroke="#4D9BE6"/><path d="M5 18V6h4l6 6-6 6H5Zm10-12h4v12h-4z" fill="#E8F0F8"/><path d="M21 6v12" stroke="#4D9BE6" stroke-width="2"/></g>
+</svg>
