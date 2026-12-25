@@ -25,15 +25,15 @@
     cards.forEach((card) => card.classList.toggle("is-active", card === active));
   };
 
-  const moveCarousel = (direction) => {
+  const moveCarousel = (direction, userInitiated = false) => {
     if (!carousel || !cards.length) return;
     const current = cards.findIndex((card) => card.classList.contains("is-active"));
     const nextIndex = (Math.max(0, current) + direction + cards.length) % cards.length;
     carousel.scrollTo({
-      left: cards[nextIndex].offsetLeft - carousel.offsetLeft - (carousel.clientWidth - cards[nextIndex].clientWidth) / 2,
+      left: carousel.scrollLeft + cards[nextIndex].getBoundingClientRect().left - carousel.getBoundingClientRect().left - (carousel.clientWidth - cards[nextIndex].clientWidth) / 2,
       behavior: reducedMotion.matches ? "auto" : "smooth"
     });
-    pauseThenResume();
+    if (userInitiated) pauseThenResume();
   };
 
   const stopCarousel = () => {
@@ -55,8 +55,8 @@
     }, 8500);
   };
 
-  previousCard?.addEventListener("click", () => moveCarousel(-1));
-  nextCard?.addEventListener("click", () => moveCarousel(1));
+  previousCard?.addEventListener("click", () => moveCarousel(-1, true));
+  nextCard?.addEventListener("click", () => moveCarousel(1, true));
   carousel?.addEventListener("scroll", updateActiveCard, { passive: true });
   carousel?.addEventListener("pointerenter", stopCarousel);
   carousel?.addEventListener("pointerleave", () => { carouselPaused = false; startCarousel(); });
