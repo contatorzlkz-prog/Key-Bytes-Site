@@ -2,19 +2,71 @@
   "use strict";
 
 
-  // Navegação manual do carrossel: sem autoplay para não disputar atenção.
+  // Carrossel automático: pausa em hover, foco ou interação; sem autoplay com movimento reduzido.
   const carousel = document.querySelector("[data-tech-carousel]");
   const previousCard = document.querySelector("[data-carousel-prev]");
   const nextCard = document.querySelector("[data-carousel-next]");
-  const moveCarousel = (direction) => {
-    if (!carousel) return;
-    const card = carousel.querySelector(".tech-card");
-    if (!card) return;
-    const gap = Number.parseFloat(getComputedStyle(carousel).columnGap) || 16;
-    carousel.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const cards = carousel ? Array.from(carousel.querySelectorAll(".tech-card")) : [];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let carouselTimer = 0;
+  let resumeTimer = 0;
+  let carouselPaused = false;
+
+  const updateActiveCard = () => {
+    if (!carousel || !cards.length) return;
+    const center = carousel.getBoundingClientRect().left + carousel.clientWidth / 2;
+    let active = cards[0];
+    let nearest = Infinity;
+    cards.forEach((card) => {
+      const rect = card.getBoundingClientRect();
+      const distance = Math.abs((rect.left + rect.width / 2) - center);
+      if (distance < nearest) { nearest = distance; active = card; }
+    });
+    cards.forEach((card) => card.classList.toggle("is-active", card === active));
   };
+
+  const moveCarousel = (direction) => {
+    if (!carousel || !cards.length) return;
+    const current = cards.findIndex((card) => card.classList.contains("is-active"));
+    const nextIndex = (Math.max(0, current) + direction + cards.length) % cards.length;
+    carousel.scrollTo({
+      left: cards[nextIndex].offsetLeft - carousel.offsetLeft - (carousel.clientWidth - cards[nextIndex].clientWidth) / 2,
+      behavior: reducedMotion.matches ? "auto" : "smooth"
+    });
+    pauseThenResume();
+  };
+
+  const stopCarousel = () => {
+    window.clearInterval(carouselTimer);
+    carouselTimer = 0;
+  };
+  const startCarousel = () => {
+    stopCarousel();
+    if (!carousel || cards.length < 2 || reducedMotion.matches || carouselPaused) return;
+    carouselTimer = window.setInterval(() => moveCarousel(1), 4800);
+  };
+  const pauseThenResume = () => {
+    carouselPaused = true;
+    stopCarousel();
+    window.clearTimeout(resumeTimer);
+    resumeTimer = window.setTimeout(() => {
+      carouselPaused = false;
+      startCarousel();
+    }, 8500);
+  };
+
   previousCard?.addEventListener("click", () => moveCarousel(-1));
   nextCard?.addEventListener("click", () => moveCarousel(1));
+  carousel?.addEventListener("scroll", updateActiveCard, { passive: true });
+  carousel?.addEventListener("pointerenter", stopCarousel);
+  carousel?.addEventListener("pointerleave", () => { carouselPaused = false; startCarousel(); });
+  carousel?.addEventListener("focusin", stopCarousel);
+  carousel?.addEventListener("focusout", () => { carouselPaused = false; startCarousel(); });
+  carousel?.addEventListener("touchstart", stopCarousel, { passive: true });
+  carousel?.addEventListener("touchend", pauseThenResume, { passive: true });
+  reducedMotion.addEventListener?.("change", startCarousel);
+  updateActiveCard();
+  startCarousel();
 
   const config = window.KEY_BYTES_CONFIG || {};
   const inviteUrl = typeof config.discordInviteUrl === "string"
