@@ -1,6 +1,21 @@
 (() => {
   "use strict";
 
+
+  // Navegação manual do carrossel: sem autoplay para não disputar atenção.
+  const carousel = document.querySelector("[data-tech-carousel]");
+  const previousCard = document.querySelector("[data-carousel-prev]");
+  const nextCard = document.querySelector("[data-carousel-next]");
+  const moveCarousel = (direction) => {
+    if (!carousel) return;
+    const card = carousel.querySelector(".tech-card");
+    if (!card) return;
+    const gap = Number.parseFloat(getComputedStyle(carousel).columnGap) || 16;
+    carousel.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  previousCard?.addEventListener("click", () => moveCarousel(-1));
+  nextCard?.addEventListener("click", () => moveCarousel(1));
+
   const config = window.KEY_BYTES_CONFIG || {};
   const inviteUrl = typeof config.discordInviteUrl === "string"
     ? config.discordInviteUrl.trim()
