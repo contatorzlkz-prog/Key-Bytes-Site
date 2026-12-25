@@ -2,61 +2,81 @@
   "use strict";
 
 
-  // Carrossel automático: um destaque central, prévias laterais e loop sem salto visível.
+  // Carrossel circular: move os próprios cards, sem clones ou itens repetidos.
   const carousel = document.querySelector("[data-tech-carousel]");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let cards = carousel ? Array.from(carousel.querySelectorAll(".tech-card")) : [];
-  let activeIndex = 1;
-  let carouselTimer = 0;
-  let loopResetTimer = 0;
 
-  if (carousel && cards.length > 1) {
-    const originalCount = cards.length;
-    const firstClone = cards[0].cloneNode(true);
-    const lastClone = cards[originalCount - 1].cloneNode(true);
-    [firstClone,lastClone].forEach((clone) => {
-      clone.setAttribute("aria-hidden","true");
-      clone.querySelector("img")?.setAttribute("alt","");
-    });
-    carousel.insertBefore(lastClone,cards[0]);
-    carousel.appendChild(firstClone);
-    cards = Array.from(carousel.querySelectorAll(".tech-card"));
+  if (carousel) {
+    const cards = Array.from(carousel.querySelectorAll(".tech-card"));
+    if (cards.length > 1) {
+      const track = document.createElement("div");
+      track.className = "tech-track";
+      cards.forEach((card) => track.appendChild(card));
+      carousel.appendChild(track);
 
-    const centerCard = (index, behavior = "smooth") => {
-      const card = cards[index];
-      if (!card) return;
-      const containerRect = carousel.getBoundingClientRect();
-      const cardRect = card.getBoundingClientRect();
-      const left = carousel.scrollLeft + cardRect.left - containerRect.left
-        - (carousel.clientWidth - cardRect.width) / 2;
-      carousel.scrollTo({left,behavior:reducedMotion.matches ? "auto" : behavior});
-      cards.forEach((item,i) => {
-        item.classList.toggle("is-active",i === index);
-        item.setAttribute("aria-hidden",Math.abs(i-index) > 1 || i === 0 || i === cards.length-1 ? "true" : "false");
-      });
-    };
+      let timer = 0;
+      let isAnimating = false;
+      let resumeTimer = 0;
 
-    const advance = () => {
-      activeIndex += 1;
-      centerCard(activeIndex);
-      if (activeIndex === originalCount + 1) {
-        window.clearTimeout(loopResetTimer);
-        loopResetTimer = window.setTimeout(() => {
-          activeIndex = 1;
-          centerCard(activeIndex,"auto");
-        },reducedMotion.matches ? 0 : 560);
-      }
-    };
+      const updateCardStates = () => {
+        const items = Array.from(track.children);
+        items.forEach((card,index) => {
+          card.classList.toggle("is-active",index === 0);
+          card.classList.toggle("is-next",index === 1);
+          card.classList.toggle("is-previous",index === items.length - 1);
+          card.setAttribute("aria-hidden",index > 1 && index !== items.length - 1 ? "true" : "false");
+        });
+      };
 
-    centerCard(activeIndex,"auto");
-    const startCarousel = () => {
-      window.clearInterval(carouselTimer);
-      if (reducedMotion.matches) return;
-      carouselTimer = window.setInterval(advance,3600);
-    };
-    startCarousel();
-    reducedMotion.addEventListener?.("change",startCarousel);
-    window.addEventListener("resize",() => centerCard(activeIndex,"auto"));
+      const advance = () => {
+        if (isAnimating || reducedMotion.matches) return;
+        isAnimating = true;
+        track.classList.add("is-moving");
+        const first = track.firstElementChild;
+        const distance = first.getBoundingClientRect().width
+          + parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0");
+        track.style.transform = `translate3d(-${distance}px,0,0)`;
+
+        const finish = () => {
+          if (!isAnimating) return;
+          track.removeEventListener("transitionend", onTransitionEnd);
+          track.appendChild(first);
+          track.classList.remove("is-moving");
+          track.style.transform = "translate3d(0,0,0)";
+          updateCardStates();
+          isAnimating = false;
+        };
+        const onTransitionEnd = (event) => {
+          if (event.target === track && event.propertyName === "transform") finish();
+        };
+        track.addEventListener("transitionend",onTransitionEnd);
+        window.setTimeout(finish,1050);
+      };
+
+      const stop = () => {
+        window.clearInterval(timer);
+        timer = 0;
+      };
+      const start = () => {
+        stop();
+        if (!reducedMotion.matches) timer = window.setInterval(advance,3900);
+      };
+      const pauseBriefly = () => {
+        stop();
+        window.clearTimeout(resumeTimer);
+        resumeTimer = window.setTimeout(start,7000);
+      };
+
+      updateCardStates();
+      start();
+      carousel.addEventListener("pointerenter",stop);
+      carousel.addEventListener("pointerleave",start);
+      carousel.addEventListener("focusin",stop);
+      carousel.addEventListener("focusout",start);
+      carousel.addEventListener("touchstart",stop,{passive:true});
+      carousel.addEventListener("touchend",pauseBriefly,{passive:true});
+      reducedMotion.addEventListener?.("change",start);
+    }
   }
 
   const config = window.KEY_BYTES_CONFIG || {};
